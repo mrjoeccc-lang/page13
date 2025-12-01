@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>내가 남들에게 주는 첫인상 테스트</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<!-- Icon CDN -->
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+
+<style>
+    body { margin: 0; background: #ffe6ef; font-family: 'Gowun Dodum', sans-serif; display: flex; justify-content: center; padding: 40px 0; }
+    .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ffd4e8; display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 9999; }
+    .loader i { font-size: 60px; color: #ff3e85; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0% { transform: scale(1);} 50% { transform: scale(1.2);} 100% { transform: scale(1);} }
+
+    .container { width: 90%; max-width: 420px; background: #ffffff; padding: 28px; border-radius: 18px; box-shadow: 0 6px 20px rgba(255, 138, 170, 0.3); text-align: center; display: none; position: relative; overflow: hidden; }
+
+    .bg-heart { position: absolute; width: 20px; height: 20px; background: #ff8fb7; opacity: 0.4; bottom: -20px; border-radius: 50%; animation: floatUp 6s infinite; }
+
+    @keyframes floatUp { 0% { transform: translateY(0) scale(1);} 100% { transform: translateY(-600px) scale(0.2); opacity: 0;} }
+
+    h1 { font-size: 26px; color: #ff3e85; margin-bottom: 10px; }
+
+    .visitor-count { margin-top: 6px; color: #ff6ba3; font-size: 14px; }
+
+    .question { margin-top: 25px; color: #ff6ba3; font-size: 20px; font-weight: bold; }
+
+    .option { background: #ffe3ee; padding: 14px; margin-top: 14px; border-radius: 14px; cursor: pointer; transition: 0.2s; font-size: 17px; text-align: left; display: flex; align-items: center; gap: 10px; }
+
+    .option:hover { background: #ffbcd7; transform: scale(1.02); }
+
+    .result { display: none; text-align: center; margin-top: 25px; }
+
+    .result-icon { font-size: 50px; color: #ff3e85; margin-bottom: 10px; }
+    .character-img { width: 180px; margin: 10px auto; display: block; }
+
+    .restart { margin-top: 20px; padding: 12px 20px; background: #ff3e85; color: #fff; border: none; border-radius: 12px; cursor: pointer; font-size: 17px; }
+
+    .share-box { margin-top: 15px; }
+    .share-btn { margin: 5px; background: #ff8fb7; padding: 10px 15px; border-radius: 10px; color: white; cursor: pointer; display: inline-block; }
+
+    .ad-section { margin-top: 18px; text-align: center; }
+    .ad-note { margin-top: 8px; font-size: 12px; color: #777; }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+    <i class="ri-eye-fill"></i>
+    <p>로딩중...</p>
+</div>
+
+<div class="container" id="mainBox">
+
+    <div class="bg-heart" style="left:10%; animation-delay:0s;"></div>
+    <div class="bg-heart" style="left:50%; animation-delay:1s;"></div>
+    <div class="bg-heart" style="left:80%; animation-delay:2s;"></div>
+
+    <h1><i class="ri-user-3-fill"></i> 내가 남들에게 주는 첫인상 테스트</h1>
+    <p style="color:#ff8eb4;">사람들이 너를 처음 만났을 때 느끼는 이미지는 무엇일까?</p>
+
+    <div class="visitor-count" id="visitorCount">총 방문자: 로딩중...</div>
+
+    <div id="quiz"></div>
+
+    <div class="result" id="result">
+        <i class="result-icon ri-star-fill"></i>
+        <img id="charImg" class="character-img" src="" alt="캐릭터 이미지" />
+        <h2 id="resultTitle"></h2>
+        <p id="resultDesc"></p>
+
+        <div class="share-box">
+            <div class="share-btn" onclick="copyLink()">링크 복사</div>
+        </div>
+
+        <button class="restart" onclick="location.reload()">다시 테스트</button>
+    </div>
+
+    <div class="ad-section" id="adSection" aria-hidden="false">
+        <iframe class="coupang-iframe" src="https://coupa.ng/ckRD48" width="120" height="240" frameborder="0" scrolling="no"></iframe>
+        <div class="ad-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 받을 수 있습니다.</div>
+    </div>
+
+</div>
+
+<script>
+setTimeout(() => {
+    document.getElementById("loader").style.display = "none";
+    document.getElementById("mainBox").style.display = "block";
+}, 800);
+
+(function(){
+    try {
+        let v = localStorage.getItem("first_impression_visit");
+        if(!v) v = 0;
+        v = parseInt(v) + 1;
+        localStorage.setItem("first_impression_visit", v);
+        document.getElementById("visitorCount").innerText = `총 방문자: ${v}명`;
+    } catch(e) {
+        document.getElementById("visitorCount").innerText = "총 방문자: -";
+    }
+})();
+
+const questions = [
+    { q:"1. 새로운 사람과 처음 마주쳤을 때 주로 하는 행동은?", 
+      options:[
+        {text:"자연스럽게 미소를 짓는다", type:"A"},
+        {text:"말을 먼저 건넨다", type:"B"},
+        {text:"조용히 관찰한다", type:"C"}
+      ] 
+    },
+    { q:"2. 주변 사람들이 처음 널 보고 하는 말은?", 
+      options:[
+        {text:"차분하고 믿음직스러워 보인다", type:"D"},
+        {text:"밝고 친근해 보인다", type:"A"},
+        {text:"신비롭고 호기심이 가는 느낌", type:"C"}
+      ] 
+    },
+    { q:"3. 첫인상에서 강조되는 너의 특징은?", 
+      options:[
+        {text:"미소와 친절함", type:"A"},
+        {text:"자신감 있는 태도", type:"B"},
+        {text:"조용한 카리스마", type:"D"}
+      ] 
+    },
+    { q:"4. 사람들은 너를 처음 보면 어떤 감정을 느끼는가?", 
+      options:[
+        {text:"편안함", type:"A"},
+        {text:"흥미와 호기심", type:"C"},
+        {text:"존중과 신뢰", type:"D"}
+      ]
+    },
+    { q:"5. 너의 외모·표정이 주는 첫인상은?", 
+      options:[
+        {text:"따뜻하고 친근하다", type:"A"},
+        {text:"세련되고 자신감 있어 보인다", type:"B"},
+        {text:"차분하고 침착하다", type:"D"}
+      ]
+    },
+    { q:"6. 처음 만난 사람과 대화할 때 주로 느껴지는 이미지는?", 
+      options:[
+        {text:"편안하고 친근함", type:"A"},
+        {text:"대화가 재미있고 센스 있음", type:"B"},
+        {text:"신비롭고 미묘한 느낌", type:"C"}
+      ]
+    },
+    { q:"7. 사람들이 처음 널 기억하는 이유는?", 
+      options:[
+        {text:"부드럽고 친절한 분위기", type:"A"},
+        {text:"카리스마 있는 태도", type:"D"},
+        {text:"호기심을 자극하는 미스터리함", type:"C"}
+      ]
+    },
+    { q:"8. 첫인상에서 가장 강하게 느껴지는 너의 특징은?", 
+      options:[
+        {text:"친근함과 따뜻함", type:"A"},
+        {text:"말투와 센스", type:"B"},
+        {text:"차분함과 안정감", type:"D"}
+      ]
+    },
+    { q:"9. 사람들이 첫 만남 후 남기는 생각은?", 
+      options:[
+        {text:"편안하고 좋은 사람", type:"A"},
+        {text:"흥미롭고 다시 보고 싶은 사람", type:"C"},
+        {text:"믿을 수 있고 의지가 되는 사람", type:"D"}
+      ]
+    },
+    { q:"10. 첫인상으로 사람들에게 남기는 나만의 이미지?", 
+      options:[
+        {text:"따뜻하고 친근함", type:"A"},
+        {text:"재미있고 센스 있음", type:"B"},
+        {text:"신비롭고 호기심 자극", type:"C"},
+        {text:"차분하고 신뢰감 있음", type:"D"}
+      ]
+    }
+];
+
+const results = {
+    A:{
+        title:"🌞 따뜻한 친근형",
+        desc:"너는 첫 만남부터 부드럽고 편안한 분위기를 준다. 사람들은 자연스럽게 마음을 열고 쉽게 다가가게 돼. 친근함이 첫인상에서 가장 큰 매력!",
+        img:"https://raw.githubusercontent.com/googlefonts/noto-emoji/main/png/128/emoji_u1f60a.png"
+    },
+    B:{
+        title:"💡 센스 있는 매력형",
+        desc:"너는 첫 만남에서 말투, 센스, 자신감으로 사람의 관심을 끌어. 상대방은 너와의 대화가 즐거워 금방 호감을 느끼게 된다.",
+        img:"https://raw.githubusercontent.com/googlefonts/noto-emoji/main/png/128/emoji_u1f4ac.png"
+    },
+    C:{
+        title:"🕵️‍♂️ 미스터리 매력형",
+        desc:"너는 첫인상에서 호기심을 자극하는 매력이 있다. 신비롭고 미묘한 느낌 때문에 사람들은 너를 기억하고 다시 보고 싶어 한다.",
+        img:"https://raw.githubusercontent.com/googlefonts/noto-emoji/main/png/128/emoji_u1f9dd.png"
+    },
+    D:{
+        title:"🛡️ 안정감 신뢰형",
+        desc:"너는 차분하고 안정적인 분위기로 첫 만남에서도 신뢰감을 준다. 사람들은 너를 믿고 의지할 수 있는 사람으로 기억하게 된다.",
+        img:"https://raw.githubusercontent.com/googlefonts/noto-emoji/main/png/128/emoji_u2744.png"
+    }
+};
+
+let score={A:0,B:0,C:0,D:0};
+let qIndex=0;
+
+function renderQuiz(){
+    if(qIndex>=questions.length) return showResult();
+
+    const q = questions[qIndex];
+    let html = `<div class='question'><i class='ri-user-line'></i> ${q.q}</div>`;
+
+    q.options.forEach(opt=>{
+        html += `<div class='option' onclick="selectOption('${opt.type}')">${opt.text}</div>`;
+    });
+
+    document.getElementById("quiz").innerHTML = html;
+}
+
+function selectOption(type){
+    if(score[type]!==undefined) score[type]++;
+    qIndex++;
+    renderQuiz();
+}
+
+function showResult(){
+    document.getElementById("quiz").style.display = "none";
+
+    let topType = Object.keys(score).reduce((a,b)=> score[a]>=score[b]?a:b);
+
+    document.getElementById("resultTitle").innerText = results[topType].title;
+    document.getElementById("resultDesc").innerText = results[topType].desc;
+    document.getElementById("charImg").src = results[topType].img;
+
+    document.getElementById("result").style.display = "block";
+}
+
+function copyLink(){
+    navigator.clipboard.writeText(location.href)
+        .then(()=> alert("링크 복사 완료!"))
+        .catch(()=> alert("복사 실패"));
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
